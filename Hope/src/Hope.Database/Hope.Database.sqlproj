@@ -168,6 +168,6 @@
     <Build Include="Tables\SaaS\UserRole.sql" />
     <Build Include="Tables\SaaS\UserSession.sql" />
     <Build Include="Scripts\MigrateRefreshTokenSchema.sql" />
-    <Build Include="Scripts\SeedData.sql" />
+    <None Include="Scripts\SeedData.sql" />
   </ItemGroup>
 </Project>
