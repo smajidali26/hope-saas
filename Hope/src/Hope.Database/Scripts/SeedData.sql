@@ -12,7 +12,7 @@
 -- - Features: JSON feature flags appropriate for each organization type
 -- - TrialEndDate: Set to 14 days from creation for demo organization
 -- =====================================================================================
-GO
+
 -- Insert default subscription plans
 IF NOT EXISTS (SELECT 1 FROM [SaaS].[SubscriptionPlan] WHERE [Name] = 'starter')
 BEGIN
@@ -28,7 +28,7 @@ BEGIN
         (NEWID(), 'enterprise', 'Enterprise Plan', 'Complete solution for hotel chains', 1, 799.00, 'USD', 30, NULL, NULL, NULL, NULL, 
          '{"analytics": true, "events": true, "inventory": true, "multiHotel": true, "customReports": true}', 1, 1, 3);
 END
-GO
+
 
 -- Create System Organization if not exists
 IF NOT EXISTS (SELECT 1 FROM [SaaS].[Organization] WHERE [Name] = 'System')
@@ -50,7 +50,7 @@ BEGIN
         GETUTCDATE(), GETUTCDATE(), 0
     );
 END
-GO
+
 
 -- Create Demo Organization for testing/development if not exists
 IF NOT EXISTS (SELECT 1 FROM [SaaS].[Organization] WHERE [Name] = 'demo-hotel-chain')
@@ -76,7 +76,7 @@ BEGIN
     
     PRINT 'Created Demo Hotel Chain organization for testing/development';
 END
-GO
+
 
 -- Insert default roles if they don't exist
 IF NOT EXISTS (SELECT 1 FROM [SaaS].[Role] WHERE [Name] = 'SuperAdmin')
@@ -90,7 +90,7 @@ BEGIN
         (NEWID(), 'EventManager', 'Event Manager', 'Event manager with full event planning and management access', 1, 1),
         (NEWID(), 'Viewer', 'Viewer', 'Read-only access to reports and basic information', 1, 1);
 END
-GO
+
 
 -- Insert comprehensive permissions if they don't exist
 IF NOT EXISTS (SELECT 1 FROM [SaaS].[Permission] WHERE [Name] = 'system.administration')
@@ -165,7 +165,7 @@ BEGIN
         (NEWID(), 'invoice.create', 'Create Invoices', 'Generate invoices', 'Finance', 1),
         (NEWID(), 'payment.process', 'Process Payments', 'Handle payment processing', 'Finance', 1);
 END
-GO
+
 
 -- Create default Super Admin user - All in one batch to avoid variable scope issues
 DECLARE @SystemOrgId UNIQUEIDENTIFIER;
