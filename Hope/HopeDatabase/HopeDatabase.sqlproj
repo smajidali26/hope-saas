@@ -1,0 +1,97 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build">
+  <Sdk Name="Microsoft.Build.Sql" Version="1.0.0" />
+  <PropertyGroup>
+    <Name>HopeDatabase</Name>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider</DSP>
+    <ModelCollation>1033, CI</ModelCollation>
+    <TargetLanguage>CS</TargetLanguage>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <SqlServerVerification>False</SqlServerVerification>
+    <IncludeCompositeObjects>True</IncludeCompositeObjects>
+    <TargetDatabaseSet>True</TargetDatabaseSet>
+    <DefaultCollation>SQL_Latin1_General_CP1_CI_AS</DefaultCollation>
+    <DefaultFilegroup>PRIMARY</DefaultFilegroup>
+    <ProjectGuid>{a65a7a2b-4b3f-478a-977b-598d7c184c18}</ProjectGuid>
+    <Platform>AnyCPU</Platform>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <BuildScriptName>$(MSBuildProjectName).sql</BuildScriptName>
+	<TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Schema Files -->
+    <Build Include="Schemas\Core.sql" />
+    <Build Include="Schemas\SaaS.sql" />
+    <Build Include="Schemas\Events.sql" />
+    <Build Include="Schemas\Analytics.sql" />
+    <!-- All table files -->
+    <Build Include="Tables\**\*.sql" />
+    <!-- Functions -->
+    <!-- Seed Data as PostDeploy -->
+    <PostDeploy Include="Scripts\SeedData.sql" />
+    <Build Include="Procedures\Analytics\AnalyzeGuestBookingPatterns.sql" />
+    <Build Include="Procedures\Analytics\CalculateHotelPerformanceMetrics.sql" />
+    <Build Include="Procedures\Events\CalculateEventTotalCost.sql" />
+    <Build Include="Procedures\Events\CheckEventSpaceAvailability.sql" />
+    <Build Include="Procedures\Events\ProcessEventCheckIn.sql" />
+    <Build Include="Procedures\Generation\GenerateEventNumber.sql" />
+    <Build Include="Procedures\Generation\GenerateInvoiceNumber.sql" />
+    <Build Include="Procedures\Generation\GenerateMaintenanceRequestNumber.sql" />
+    <Build Include="Procedures\Generation\GeneratePaymentReference.sql" />
+    <Build Include="Procedures\Generation\GenerateReservationNumber.sql" />
+    <Build Include="Procedures\Generation\GenerateServiceOrderNumber.sql" />
+    <Build Include="Procedures\Guest\UpdateGuestLoyaltyTier.sql" />
+    <Build Include="Procedures\Hotel\CalculateHotelDailyMetrics.sql" />
+    <Build Include="Procedures\Hotel\CheckRoomAvailability.sql" />
+    <Build Include="Procedures\Hotel\ProcessGuestCheckIn.sql" />
+    <Build Include="Functions\Common\CalculateAge.sql" />
+    <Build Include="Functions\Common\CalculateDaysBetween.sql" />
+    <Build Include="Functions\Common\FormatCurrency.sql" />
+    <Build Include="Functions\Common\GetQuarter.sql" />
+    <Build Include="Functions\Common\IsValidEmail.sql" />
+    <Build Include="Functions\Common\MaskSensitiveData.sql" />
+    <Build Include="Functions\Events\CalculateEventCapacityUtilization.sql" />
+    <Build Include="Functions\Events\CalculateEventPrice.sql" />
+    <Build Include="Functions\Guest\CalculateGuestDiscount.sql" />
+    <Build Include="Functions\Guest\DetermineGuestLoyaltyTier.sql" />
+    <Build Include="Functions\Hotel\CalculateADR.sql" />
+    <Build Include="Functions\Hotel\CalculateLateCheckoutFee.sql" />
+    <Build Include="Functions\Hotel\CalculateOccupancyRate.sql" />
+    <Build Include="Functions\Hotel\CalculateRevPAR.sql" />
+    <Build Include="Functions\Hotel\IsRoomAvailable.sql" />
+    <Build Include="Functions\Maintenance\DetermineMaintenancePriority.sql" />
+    <Build Include="Functions\Service\DetermineServicePriority.sql" />
+    <Build Include="Functions\Staff\CalculateOvertimePay.sql" />
+    <Build Include="Procedures\Hotel\SetupHotelTemplateData.sql" />
+    <Build Include="Procedures\Hotel\SetupHotelTemplateDepartments.sql" />
+    <Build Include="Procedures\Hotel\SetupHotelTemplateRoomTypes.sql" />
+    <Build Include="Procedures\Hotel\SetupHotelTemplateServices.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Schemas\" />
+    <Folder Include="Tables\" />
+    <Folder Include="Tables\Analytics\" />
+    <Folder Include="Tables\Core\" />
+    <Folder Include="Tables\Events\" />
+    <Folder Include="Tables\SaaS\" />
+    <Folder Include="Functions\" />
+    <Folder Include="Scripts\" />
+    <Folder Include="Procedures" />
+    <Folder Include="Procedures\Analytics" />
+    <Folder Include="Procedures\Events" />
+    <Folder Include="Procedures\Generation" />
+    <Folder Include="Procedures\Guest" />
+    <Folder Include="Procedures\Hotel" />
+    <Folder Include="Functions\Common" />
+    <Folder Include="Functions\Events" />
+    <Folder Include="Functions\Guest" />
+    <Folder Include="Functions\Hotel" />
+    <Folder Include="Functions\Maintenance" />
+    <Folder Include="Functions\Service" />
+    <Folder Include="Functions\Staff" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="HopeDatabase.publish.xml" />
+  </ItemGroup>
+</Project>

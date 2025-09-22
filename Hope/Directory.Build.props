@@ -1,0 +1,63 @@
+<Project>
+  
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    
+    <!-- Common .NET 9 Settings -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    
+    <!-- Performance and Security -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishSingleFile>false</PublishSingleFile>
+    <IsTrimmable>false</IsTrimmable>
+  </PropertyGroup>
+
+  <!-- Central Package Version Management -->
+  <PropertyGroup Label="Microsoft Extensions Versions">
+    <MicrosoftExtensionsVersion>9.0.3</MicrosoftExtensionsVersion>
+    <MicrosoftEntityFrameworkCoreVersion>9.0.0</MicrosoftEntityFrameworkCoreVersion>
+    <MicrosoftAspNetCoreVersion>9.0.0</MicrosoftAspNetCoreVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Third Party Package Versions">
+    <FluentValidationVersion>11.11.0</FluentValidationVersion>
+    <SerilogVersion>8.0.4</SerilogVersion>
+    <SwashbuckleVersion>7.2.0</SwashbuckleVersion>
+    <HangfireVersion>1.8.18</HangfireVersion>
+    <AutoMapperVersion>12.0.1</AutoMapperVersion>
+    <MediatRVersion>12.4.1</MediatRVersion>
+    <XunitVersion>2.9.2</XunitVersion>
+    <MoqVersion>4.20.72</MoqVersion>
+    <FluentAssertionsVersion>7.0.0</FluentAssertionsVersion>
+  </PropertyGroup>
+
+  <!-- Code Quality and Analysis -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>pdbonly</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <Optimize>true</Optimize>
+    <WarningsAsErrors />
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>CS1591</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <!-- Suppress common nullable warnings for now -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CS8618;CS8625;CS8629;CS8602;CS8603;CS8601;CS8604;CS8622;CS8600</NoWarn>
+    <NoWarn Condition="!$(MSBuildProjectName.Contains('Api'))">$(NoWarn);CS1591</NoWarn>
+    <NoWarn>$(NoWarn);CS1998</NoWarn>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+    <NoWarn>$(NoWarn);NU1608;NU1603;NU1605</NoWarn>
+  </PropertyGroup>
+
+</Project>

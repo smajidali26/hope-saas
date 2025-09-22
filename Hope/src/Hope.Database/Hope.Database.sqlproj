@@ -1,0 +1,173 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <Name>Hope.Database</Name>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectVersion>4.1</ProjectVersion>
+    <ProjectGuid>{1f9e9c33-7f2f-41a9-b8be-1d75679cffbd}</ProjectGuid>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider</DSP>
+    <OutputType>Database</OutputType>
+    <RootPath>
+    </RootPath>
+    <RootNamespace>Hope.Database</RootNamespace>
+    <AssemblyName>Hope.Database</AssemblyName>
+    <ModelCollation>1033, CI</ModelCollation>
+    <DefaultFileStructure>BySchemaAndSchemaType</DefaultFileStructure>
+    <DeployToDatabase>True</DeployToDatabase>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <TargetLanguage>CS</TargetLanguage>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <SqlServerVerification>False</SqlServerVerification>
+    <IncludeCompositeObjects>True</IncludeCompositeObjects>
+    <TargetDatabaseSet>True</TargetDatabaseSet>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <OutputPath>bin\Release\</OutputPath>
+    <BuildScriptName>$(MSBuildProjectName).sql</BuildScriptName>
+    <TreatWarningsAsErrors>False</TreatWarningsAsErrors>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <DefineDebug>false</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <OutputPath>bin\Debug\</OutputPath>
+    <BuildScriptName>$(MSBuildProjectName).sql</BuildScriptName>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <DefineDebug>true</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">11.0</VisualStudioVersion>
+    <!-- Default to the v11.0 targets path if the targets file for the current VS version is not found -->
+    <SSDTExists Condition="Exists('$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets')">True</SSDTExists>
+    <VisualStudioVersion Condition="'$(SSDTExists)' == ''">11.0</VisualStudioVersion>
+  </PropertyGroup>
+  <Import Condition="'$(SQLDBExtensionsRefPath)' != ''" Project="$(SQLDBExtensionsRefPath)\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
+  <Import Condition="'$(SQLDBExtensionsRefPath)' == ''" Project="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
+  <ItemGroup>
+    <Folder Include="Properties" />
+    <Folder Include="Functions" />
+    <Folder Include="Functions\Common" />
+    <Folder Include="Functions\Events" />
+    <Folder Include="Functions\Guest" />
+    <Folder Include="Functions\Hotel" />
+    <Folder Include="Functions\Maintenance" />
+    <Folder Include="Functions\Service" />
+    <Folder Include="Functions\Staff" />
+    <Folder Include="Procedures" />
+    <Folder Include="Procedures\Analytics" />
+    <Folder Include="Procedures\Events" />
+    <Folder Include="Procedures\Generation" />
+    <Folder Include="Procedures\Guest" />
+    <Folder Include="Procedures\Hotel" />
+    <Folder Include="Schemas" />
+    <Folder Include="Tables" />
+    <Folder Include="Tables\Analytics" />
+    <Folder Include="Tables\Core" />
+    <Folder Include="Tables\Events" />
+    <Folder Include="Tables\SaaS" />
+    <Folder Include="Scripts" />
+  </ItemGroup>
+  <ItemGroup>
+    <Build Include="Functions\Common\CalculateAge.sql" />
+    <Build Include="Functions\Common\CalculateDaysBetween.sql" />
+    <Build Include="Functions\Common\FormatCurrency.sql" />
+    <Build Include="Functions\Common\GetQuarter.sql" />
+    <Build Include="Functions\Common\IsValidEmail.sql" />
+    <Build Include="Functions\Common\MaskSensitiveData.sql" />
+    <Build Include="Functions\Events\CalculateEventCapacityUtilization.sql" />
+    <Build Include="Functions\Events\CalculateEventPrice.sql" />
+    <Build Include="Functions\Guest\CalculateGuestDiscount.sql" />
+    <Build Include="Functions\Guest\DetermineGuestLoyaltyTier.sql" />
+    <Build Include="Functions\Hotel\CalculateADR.sql" />
+    <Build Include="Functions\Hotel\CalculateLateCheckoutFee.sql" />
+    <Build Include="Functions\Hotel\CalculateOccupancyRate.sql" />
+    <Build Include="Functions\Hotel\CalculateRevPAR.sql" />
+    <Build Include="Functions\Hotel\IsRoomAvailable.sql" />
+    <Build Include="Functions\Maintenance\DetermineMaintenancePriority.sql" />
+    <Build Include="Functions\Service\DetermineServicePriority.sql" />
+    <Build Include="Functions\Staff\CalculateOvertimePay.sql" />
+    <Build Include="Procedures\Analytics\AnalyzeGuestBookingPatterns.sql" />
+    <Build Include="Procedures\Analytics\CalculateHotelPerformanceMetrics.sql" />
+    <Build Include="Procedures\Events\CalculateEventTotalCost.sql" />
+    <Build Include="Procedures\Events\CheckEventSpaceAvailability.sql" />
+    <Build Include="Procedures\Events\ProcessEventCheckIn.sql" />
+    <Build Include="Procedures\Generation\GenerateEventNumber.sql" />
+    <Build Include="Procedures\Generation\GenerateInvoiceNumber.sql" />
+    <Build Include="Procedures\Generation\GenerateMaintenanceRequestNumber.sql" />
+    <Build Include="Procedures\Generation\GeneratePaymentReference.sql" />
+    <Build Include="Procedures\Generation\GenerateReservationNumber.sql" />
+    <Build Include="Procedures\Generation\GenerateServiceOrderNumber.sql" />
+    <Build Include="Procedures\Guest\UpdateGuestLoyaltyTier.sql" />
+    <Build Include="Procedures\Hotel\CalculateHotelDailyMetrics.sql" />
+    <Build Include="Procedures\Hotel\CheckRoomAvailability.sql" />
+    <Build Include="Procedures\Hotel\ProcessGuestCheckIn.sql" />
+    <Build Include="Procedures\Hotel\SetupHotelTemplateData.sql" />
+    <Build Include="Procedures\Hotel\SetupHotelTemplateDepartments.sql" />
+    <Build Include="Procedures\Hotel\SetupHotelTemplateRoomTypes.sql" />
+    <Build Include="Procedures\Hotel\SetupHotelTemplateServices.sql" />
+    <Build Include="Schemas\Analytics.sql" />
+    <Build Include="Schemas\Core.sql" />
+    <Build Include="Schemas\Events.sql" />
+    <Build Include="Schemas\SaaS.sql" />
+    <Build Include="Tables\Analytics\DemandPrediction.sql" />
+    <Build Include="Tables\Analytics\GuestAnalytic.sql" />
+    <Build Include="Tables\Analytics\GuestFeedback.sql" />
+    <Build Include="Tables\Analytics\InventoryItem.sql" />
+    <Build Include="Tables\Analytics\InventoryTransaction.sql" />
+    <Build Include="Tables\Analytics\OccupancyAnalytic.sql" />
+    <Build Include="Tables\Analytics\OperationalMetric.sql" />
+    <Build Include="Tables\Analytics\PricingRecommendation.sql" />
+    <Build Include="Tables\Analytics\RevenueAnalytic.sql" />
+    <Build Include="Tables\Analytics\ServiceQualityMetric.sql" />
+    <Build Include="Tables\Analytics\SmartAlert.sql" />
+    <Build Include="Tables\Core\Department.sql" />
+    <Build Include="Tables\Core\Guest.sql" />
+    <Build Include="Tables\Core\GuestPreference.sql" />
+    <Build Include="Tables\Core\Hotel.sql" />
+    <Build Include="Tables\Core\MaintenanceRequest.sql" />
+    <Build Include="Tables\Core\Payment.sql" />
+    <Build Include="Tables\Core\Reservation.sql" />
+    <Build Include="Tables\Core\Room.sql" />
+    <Build Include="Tables\Core\RoomType.sql" />
+    <Build Include="Tables\Core\Service.sql" />
+    <Build Include="Tables\Core\ServiceOrder.sql" />
+    <Build Include="Tables\Core\Staff.sql" />
+    <Build Include="Tables\Core\WorkShift.sql" />
+    <Build Include="Tables\Events\Event.sql" />
+    <Build Include="Tables\Events\EventAttendee.sql" />
+    <Build Include="Tables\Events\EventEquipment.sql" />
+    <Build Include="Tables\Events\EventPayment.sql" />
+    <Build Include="Tables\Events\EventService.sql" />
+    <Build Include="Tables\Events\EventSpace.sql" />
+    <Build Include="Tables\Events\EventSpaceEquipment.sql" />
+    <Build Include="Tables\Events\EventSpaceUnavailability.sql" />
+    <Build Include="Tables\SaaS\Invoice.sql" />
+    <Build Include="Tables\SaaS\InvoiceLineItem.sql" />
+    <Build Include="Tables\SaaS\Organization.sql" />
+    <Build Include="Tables\SaaS\Permission.sql" />
+    <Build Include="Tables\SaaS\RefreshToken.sql" />
+    <Build Include="Tables\SaaS\Role.sql" />
+    <Build Include="Tables\SaaS\RolePermission.sql" />
+    <Build Include="Tables\SaaS\Subscription.sql" />
+    <Build Include="Tables\SaaS\SubscriptionPlan.sql" />
+    <Build Include="Tables\SaaS\UsageRecord.sql" />
+    <Build Include="Tables\SaaS\User.sql" />
+    <Build Include="Tables\SaaS\UserPermission.sql" />
+    <Build Include="Tables\SaaS\UserRole.sql" />
+    <Build Include="Tables\SaaS\UserSession.sql" />
+    <Build Include="Scripts\MigrateRefreshTokenSchema.sql" />
+    <Build Include="Scripts\SeedData.sql" />
+  </ItemGroup>
+</Project>
