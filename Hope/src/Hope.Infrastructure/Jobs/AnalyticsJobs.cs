@@ -23,25 +23,141 @@ public class AnalyticsJobs
     public async Task GenerateHotelAnalytics()
     {
         _logger.LogInformation("Generating hotel analytics");
-        
+
         try
         {
             var hotels = await _context.Hotels
                 .Where(h => !h.IsDeleted)
                 .ToListAsync();
-            
-            var yesterday = DateTime.UtcNow.Date.AddDays(-1);
-            
+
+            var date = DateTime.UtcNow.Date.AddDays(-1);
+            var start = date;
+            var end = start.AddDays(1); // exclusive end for range queries
+            var monthStart = new DateTime(date.Year, date.Month, 1);
+            var monthEndExclusive = date.AddDays(1);
+
+            // Bulk / grouped queries to reduce DB round trips
+            var roomsByHotelTask = _context.Rooms
+                .Where(r => !r.IsDeleted)
+                .GroupBy(r => r.HotelId)
+                .Select(g => new { HotelId = g.Key, TotalRooms = g.Count() })
+                .ToListAsync();
+
+            var occupiedRoomsByHotelTask = _context.Reservations
+                .Where(r =>
+                    r.CheckInDate <= date &&
+                    r.CheckOutDate > date &&
+                    r.Status == Core.Entities.ReservationStatus.CheckedIn)
+                .GroupBy(r => r.Room.HotelId)
+                .Select(g => new { HotelId = g.Key, Occupied = g.Count() })
+                .ToListAsync();
+
+            var dailyRevenueByHotelTask = _context.Payments
+                .Where(p => p.PaymentDate >= start && p.PaymentDate < end && p.Status == Core.Entities.PaymentStatus.Completed)
+                .GroupBy(p => p.Reservation.Room.HotelId)
+                .Select(g => new { HotelId = g.Key, Amount = g.Sum(p => p.Amount) })
+                .ToListAsync();
+
+            var monthlyRevenueByHotelTask = _context.Payments
+                .Where(p => p.PaymentDate >= monthStart && p.PaymentDate < monthEndExclusive && p.Status == Core.Entities.PaymentStatus.Completed)
+                .GroupBy(p => p.Reservation.Room.HotelId)
+                .Select(g => new { HotelId = g.Key, Amount = g.Sum(p => p.Amount) })
+                .ToListAsync();
+
+            var checkInsByHotelTask = _context.Reservations
+                .Where(r => r.CheckInDate >= start && r.CheckInDate < end)
+                .GroupBy(r => r.Room.HotelId)
+                .Select(g => new { HotelId = g.Key, CheckIns = g.Count() })
+                .ToListAsync();
+
+            var checkOutsByHotelTask = _context.Reservations
+                .Where(r => r.CheckOutDate >= start && r.CheckOutDate < end)
+                .GroupBy(r => r.Room.HotelId)
+                .Select(g => new { HotelId = g.Key, CheckOuts = g.Count() })
+                .ToListAsync();
+
+            var maintenanceReportedByHotelTask = _context.MaintenanceRequests
+                .Where(mr => mr.ReportedDate >= start && mr.ReportedDate < end)
+                .GroupBy(mr => mr.Room.HotelId)
+                .Select(g => new { HotelId = g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            var maintenanceCompletedByHotelTask = _context.MaintenanceRequests
+                .Where(mr => mr.CompletedDate.HasValue && mr.CompletedDate.Value >= start && mr.CompletedDate.Value < end)
+                .GroupBy(mr => mr.Room.HotelId)
+                .Select(g => new { HotelId = g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            var activeStaffByHotelTask = _context.Staff
+                .Where(s => !s.IsDeleted)
+                .GroupBy(s => s.HotelId)
+                .Select(g => new { HotelId = g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            // Total new guests across system (kept same semantics as previous impl)
+            var newGuestsTask = _context.Guests
+                .Where(g => g.CreatedAt >= start && g.CreatedAt < end)
+                .CountAsync();
+
+            await Task.WhenAll(
+                roomsByHotelTask,
+                occupiedRoomsByHotelTask,
+                dailyRevenueByHotelTask,
+                monthlyRevenueByHotelTask,
+                checkInsByHotelTask,
+                checkOutsByHotelTask,
+                maintenanceReportedByHotelTask,
+                maintenanceCompletedByHotelTask,
+                activeStaffByHotelTask,
+                newGuestsTask
+            );
+
+            var roomsByHotel = roomsByHotelTask.Result.ToDictionary(x => x.HotelId, x => x.TotalRooms);
+            var occupiedByHotel = occupiedRoomsByHotelTask.Result.ToDictionary(x => x.HotelId, x => x.Occupied);
+            var dailyRevByHotel = dailyRevenueByHotelTask.Result.ToDictionary(x => x.HotelId, x => x.Amount);
+            var monthlyRevByHotel = monthlyRevenueByHotelTask.Result.ToDictionary(x => x.HotelId, x => x.Amount);
+            var checkInsByHotel = checkInsByHotelTask.Result.ToDictionary(x => x.HotelId, x => x.CheckIns);
+            var checkOutsByHotel = checkOutsByHotelTask.Result.ToDictionary(x => x.HotelId, x => x.CheckOuts);
+            var reportedMaintenanceByHotel = maintenanceReportedByHotelTask.Result.ToDictionary(x => x.HotelId, x => x.Count);
+            var completedMaintenanceByHotel = maintenanceCompletedByHotelTask.Result.ToDictionary(x => x.HotelId, x => x.Count);
+            var activeStaffByHotel = activeStaffByHotelTask.Result.ToDictionary(x => x.HotelId, x => x.Count);
+            var newGuests = newGuestsTask.Result;
+
             foreach (var hotel in hotels)
             {
-                await GenerateOccupancyAnalytics(hotel.Id, yesterday);
-                await GenerateRevenueAnalytics(hotel.Id, yesterday);
-                await GenerateGuestAnalytics(hotel.Id, yesterday);
-                await GenerateOperationalMetrics(hotel.Id, yesterday);
-                
+                var hotelId = hotel.Id;
+
+                var totalRooms = roomsByHotel.TryGetValue(hotelId, out var tr) ? tr : 0;
+                var occupiedRooms = occupiedByHotel.TryGetValue(hotelId, out var oc) ? oc : 0;
+                var occupancyRate = totalRooms > 0 ? (decimal)occupiedRooms / totalRooms * 100 : 0;
+
+                var dailyRevenue = dailyRevByHotel.TryGetValue(hotelId, out var dr) ? dr : 0m;
+                var monthlyRevenue = monthlyRevByHotel.TryGetValue(hotelId, out var mr) ? mr : 0m;
+
+                var checkInCount = checkInsByHotel.TryGetValue(hotelId, out var ci) ? ci : 0;
+                var checkOutCount = checkOutsByHotel.TryGetValue(hotelId, out var co) ? co : 0;
+
+                var reportedMaintenance = reportedMaintenanceByHotel.TryGetValue(hotelId, out var rm) ? rm : 0;
+                var completedMaintenance = completedMaintenanceByHotel.TryGetValue(hotelId, out var cm) ? cm : 0;
+
+                var activeStaff = activeStaffByHotel.TryGetValue(hotelId, out var asv) ? asv : 0;
+
+                _logger.LogInformation("Occupancy analytics for hotel {HotelId} on {Date}: {OccupancyRate}% ({OccupiedRooms}/{TotalRooms})",
+                    hotelId, date, Math.Round(occupancyRate, 2), occupiedRooms, totalRooms);
+
+                _logger.LogInformation("Revenue analytics for hotel {HotelId} on {Date}: Daily ${DailyRevenue}, Monthly ${MonthlyRevenue}",
+                    hotelId, date, dailyRevenue, monthlyRevenue);
+
+                // Note: newGuests currently computed as system-wide total (same as previous implementation)
+                _logger.LogInformation("Guest analytics for hotel {HotelId} on {Date}: {NewGuests} new, {CheckIns} check-ins, {CheckOuts} check-outs",
+                    hotelId, date, newGuests, checkInCount, checkOutCount);
+
+                _logger.LogInformation("Operational metrics for hotel {HotelId} on {Date}: {ActiveStaff} staff, {MaintenanceRequests} maintenance requests, {CompletedRequests} completed",
+                    hotelId, date, activeStaff, reportedMaintenance, completedMaintenance);
+
                 _logger.LogInformation("Generated analytics for hotel {HotelId}", hotel.Id);
             }
-            
+
             _logger.LogInformation("Hotel analytics generation completed");
         }
         catch (Exception ex)
@@ -55,7 +171,7 @@ public class AnalyticsJobs
     public async Task UpdateDashboardMetrics()
     {
         _logger.LogInformation("Updating dashboard metrics");
-        
+
         try
         {
             var organizations = await _context.Organizations
@@ -80,7 +196,7 @@ public class AnalyticsJobs
     public async Task GenerateWeeklyTrends()
     {
         _logger.LogInformation("Generating weekly trends");
-        
+
         try
         {
             var lastWeekStart = DateTime.UtcNow.Date.AddDays(-7);
@@ -109,7 +225,7 @@ public class AnalyticsJobs
     public async Task GenerateMonthlyReports()
     {
         _logger.LogInformation("Generating monthly reports");
-        
+
         try
         {
             var lastMonth = DateTime.UtcNow.AddMonths(-1);
@@ -140,7 +256,7 @@ public class AnalyticsJobs
     public async Task CalculatePredictiveAnalytics()
     {
         _logger.LogInformation("Calculating predictive analytics");
-        
+
         try
         {
             var hotels = await _context.Hotels
@@ -163,119 +279,6 @@ public class AnalyticsJobs
         }
     }
 
-    private async Task GenerateOccupancyAnalytics(Guid hotelId, DateTime date)
-    {
-        try
-        {
-            var totalRooms = await _context.Rooms
-                .Where(r => r.HotelId == hotelId && !r.IsDeleted)
-                .CountAsync();
-
-            var occupiedRooms = await _context.Reservations
-                .Where(r => r.Room.HotelId == hotelId && 
-                           r.CheckInDate <= date && 
-                           r.CheckOutDate > date &&
-                           r.Status == Core.Entities.ReservationStatus.CheckedIn)
-                .CountAsync();
-
-            var occupancyRate = totalRooms > 0 ? (decimal)occupiedRooms / totalRooms * 100 : 0;
-
-            // Log analytics (would store in analytics table in full implementation)
-            _logger.LogInformation("Occupancy analytics for hotel {HotelId} on {Date}: {OccupancyRate}% ({OccupiedRooms}/{TotalRooms})", 
-                hotelId, date, Math.Round(occupancyRate, 2), occupiedRooms, totalRooms);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to generate occupancy analytics for hotel {HotelId}", hotelId);
-            throw;
-        }
-    }
-
-    private async Task GenerateRevenueAnalytics(Guid hotelId, DateTime date)
-    {
-        try
-        {
-            var dailyRevenue = await _context.Payments
-                .Where(p => p.Reservation.Room.HotelId == hotelId && 
-                           p.PaymentDate.Date == date &&
-                           p.Status == Core.Entities.PaymentStatus.Completed)
-                .SumAsync(p => p.Amount);
-
-            var monthStart = new DateTime(date.Year, date.Month, 1);
-            var monthlyRevenue = await _context.Payments
-                .Where(p => p.Reservation.Room.HotelId == hotelId && 
-                           p.PaymentDate.Date >= monthStart &&
-                           p.PaymentDate.Date <= date &&
-                           p.Status == Core.Entities.PaymentStatus.Completed)
-                .SumAsync(p => p.Amount);
-
-            // Log analytics (would store in analytics table in full implementation)
-            _logger.LogInformation("Revenue analytics for hotel {HotelId} on {Date}: Daily ${DailyRevenue}, Monthly ${MonthlyRevenue}", 
-                hotelId, date, dailyRevenue, monthlyRevenue);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to generate revenue analytics for hotel {HotelId}", hotelId);
-            throw;
-        }
-    }
-
-    private async Task GenerateGuestAnalytics(Guid hotelId, DateTime date)
-    {
-        try
-        {
-            var newGuests = await _context.Guests
-                .Where(g => g.CreatedAt.Date == date)
-                .CountAsync();
-
-            var checkIns = await _context.Reservations
-                .Where(r => r.Room.HotelId == hotelId && r.CheckInDate.Date == date)
-                .CountAsync();
-
-            var checkOuts = await _context.Reservations
-                .Where(r => r.Room.HotelId == hotelId && r.CheckOutDate.Date == date)
-                .CountAsync();
-
-            // Log analytics (would store in analytics table in full implementation)
-            _logger.LogInformation("Guest analytics for hotel {HotelId} on {Date}: {NewGuests} new, {CheckIns} check-ins, {CheckOuts} check-outs", 
-                hotelId, date, newGuests, checkIns, checkOuts);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to generate guest analytics for hotel {HotelId}", hotelId);
-            throw;
-        }
-    }
-
-    private async Task GenerateOperationalMetrics(Guid hotelId, DateTime date)
-    {
-        try
-        {
-            var activeStaff = await _context.Staff
-                .Where(s => s.HotelId == hotelId && !s.IsDeleted)
-                .CountAsync();
-
-            var maintenanceRequests = await _context.MaintenanceRequests
-                .Where(mr => mr.Room.HotelId == hotelId && mr.ReportedDate.Date == date)
-                .CountAsync();
-
-            var completedMaintenance = await _context.MaintenanceRequests
-                .Where(mr => mr.Room.HotelId == hotelId && 
-                            mr.CompletedDate.HasValue && 
-                            mr.CompletedDate.Value.Date == date)
-                .CountAsync();
-
-            // Log metrics (would store in analytics table in full implementation)
-            _logger.LogInformation("Operational metrics for hotel {HotelId} on {Date}: {ActiveStaff} staff, {MaintenanceRequests} maintenance requests, {CompletedMaintenance} completed", 
-                hotelId, date, activeStaff, maintenanceRequests, completedMaintenance);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to generate operational metrics for hotel {HotelId}", hotelId);
-            throw;
-        }
-    }
-
     private async Task UpdateOrganizationDashboardMetrics(Guid organizationId)
     {
         // Implementation for updating cached dashboard metrics
@@ -286,7 +289,7 @@ public class AnalyticsJobs
     private async Task GenerateWeeklyTrendAnalytics(Guid hotelId, DateTime startDate, DateTime endDate)
     {
         // Implementation for generating weekly trend analytics
-        _logger.LogInformation("Generated weekly trends for hotel {HotelId} from {StartDate} to {EndDate}", 
+        _logger.LogInformation("Generated weekly trends for hotel {HotelId} from {StartDate} to {EndDate}",
             hotelId, startDate, endDate);
         await Task.Delay(10); // Simulate processing
     }
@@ -294,7 +297,7 @@ public class AnalyticsJobs
     private async Task GenerateMonthlyReportForOrganization(Guid organizationId, DateTime monthStart, DateTime monthEnd)
     {
         // Implementation for generating monthly reports
-        _logger.LogInformation("Generated monthly report for organization {OrganizationId} for period {Start} to {End}", 
+        _logger.LogInformation("Generated monthly report for organization {OrganizationId} for period {Start} to {End}",
             organizationId, monthStart, monthEnd);
         await Task.Delay(10); // Simulate processing
     }
