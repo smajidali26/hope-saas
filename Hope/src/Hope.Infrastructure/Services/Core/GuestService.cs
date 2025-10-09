@@ -57,7 +57,7 @@ public class GuestService : BaseAggregateService<Guest>, IGuestService
     {
         return await _dbSet
             .Include(g => g.Preferences)
-            .Where(g => g.IsVip || g.Type == GuestType.VIP)
+            .Where(g => g.IsVIP || g.Type == GuestType.VIP)
             .ToListAsync(cancellationToken);
     }
 
